@@ -146,14 +146,14 @@ def print_to_file(filename, unique_list_finished):
         lines += 1
     f.close()
     print(
-        "[+] Saving dictionary to \033[1;31m"
+        "[+] Salvando dicionario como \033[1;31m"
         + filename
-        + "\033[1;m, counting \033[1;31m"
+        + "\033[1;m, contamos \033[1;31m"
         + str(lines)
-        + " words.\033[1;m"
+        + " palavras.\033[1;m"
     )
-    inspect = input("> Hyperspeed Print? (Y/n) : ").lower()
-    if inspect == "y":
+    inspect = input("> Exibir na tela? (s/n) : ").lower()
+    if inspect == "s":
         try:
             with open(filename, "r+") as wlist:
                 data = wlist.readlines()
@@ -167,9 +167,9 @@ def print_to_file(filename, unique_list_finished):
         pass
 
     print(
-        "[+] Now load your pistolero with \033[1;31m"
+        "[+] Agora vai cobrar o \033[1;31m"
         + filename
-        + "\033[1;m and shoot! Good luck!"
+        + "\033[1;m e me pague um café! Boa sorte!"
     )
 
 
@@ -258,9 +258,9 @@ def improve_dictionary(file_to_open):
                     spechars.append(spec1 + spec2 + spec3)
 
     randnum = input(
-        "> Do you want to add some random numbers at the end of words? Y/[N]:"
+        "> Voce gostaria de adicionar numeros aleatorios ao final das palavras? S/[N]:"
     ).lower()
-    leetmode = input("> Leet mode? (i.e. leet = 1337) Y/[N]: ").lower()
+    leetmode = input("> Bora aprimorar essa parada? (i.e. leet = 1337) S/[N]: ").lower()
 
     # init
     for i in range(6):
@@ -323,49 +323,49 @@ def interactive():
     """Implementation of the -i switch. Interactively question the user and
     create a password dictionary file based on the answer."""
 
-    print("\r\n[+] Insert the information about the victim to make a dictionary")
-    print("[+] If you don't know all the info, just hit enter when asked! ;)\r\n")
+    print("\r\n[+] Insira as informacoes do alvo para fazer o dicionario")
+    print("[+] Se nao souber todas as informacooes pressione enter para pular!)\r\n")
 
     # We need some information first!
 
     profile = {}
 
-    name = input("> First Name: ").lower()
+    name = input("> Nome: ").lower()
     while len(name) == 0 or name == " " or name == "  " or name == "   ":
-        print("\r\n[-] You must enter a name at least!")
-        name = input("> Name: ").lower()
+        print("\r\n[-] Tu precisa saber pelo menos o nome né!")
+        name = input("> Nome: ").lower()
     profile["name"] = str(name)
 
-    profile["surname"] = input("> Surname: ").lower()
-    profile["nick"] = input("> Nickname: ").lower()
-    birthdate = input("> Birthdate (DDMMYYYY): ")
+    profile["surname"] = input("> Sobrenome: ").lower()
+    profile["nick"] = input("> Apelido: ").lower()
+    birthdate = input("> Nascimento (DDMMAAAA): ")
     while len(birthdate) != 0 and len(birthdate) != 8:
-        print("\r\n[-] You must enter 8 digits for birthday!")
-        birthdate = input("> Birthdate (DDMMYYYY): ")
+        print("\r\n[-] Voce precisa digitar 8 digitos no nascimento!")
+        birthdate = input("> Nascimento (DDMMAAAA): ")
     profile["birthdate"] = str(birthdate)
 
     print("\r\n")
 
-    profile["wife"] = input("> Partners) name: ").lower()
-    profile["wifen"] = input("> Partners) nickname: ").lower()
-    wifeb = input("> Partners) birthdate (DDMMYYYY): ")
+    profile["wife"] = input("> Parceiro(a)) nome: ").lower()
+    profile["wifen"] = input("> Parceiro(a)) apelido: ").lower()
+    wifeb = input("> Parceiro(a)) nascimento (DDMMYYYY): ")
     while len(wifeb) != 0 and len(wifeb) != 8:
-        print("\r\n[-] You must enter 8 digits for birthday!")
-        wifeb = input("> Partners birthdate (DDMMYYYY): ")
+        print("\r\n[-] Voce precisa digitar 8 digitos no nascimento!")
+        wifeb = input("> Parceiro(a) nascimento (DDMMYYYY): ")
     profile["wifeb"] = str(wifeb)
     print("\r\n")
 
-    profile["kid"] = input("> Child's name: ").lower()
-    profile["kidn"] = input("> Child's nickname: ").lower()
-    kidb = input("> Child's birthdate (DDMMYYYY): ")
+    profile["kid"] = input("> Filho(a) nome: ").lower()
+    profile["kidn"] = input("> Filho(a) apelido: ").lower()
+    kidb = input("> Filho(a) nascimento (DDMMYYYY): ")
     while len(kidb) != 0 and len(kidb) != 8:
-        print("\r\n[-] You must enter 8 digits for birthday!")
-        kidb = input("> Child's birthdate (DDMMYYYY): ")
+        print("\r\n[-] Voce precisa digitar 8 digitos no nascimento!")
+        kidb = input("> Filho(a) nascimento (DDMMYYYY): ")
     profile["kidb"] = str(kidb)
     print("\r\n")
 
-    profile["pet"] = input("> Pet's name: ").lower()
-    profile["company"] = input("> Company name: ").lower()
+    profile["pet"] = input("> Animal de estimacao) nome: ").lower()
+    profile["company"] = input("> Empresa nome: ").lower()
     print("\r\n")
 
     # vamos iniciar já com listas vazias para ir acumulando
@@ -374,29 +374,29 @@ def interactive():
 
     while True:
         words1 = input(
-            "> Do you want to add some key words about the victim? Y/[N]: "
+            "> Voce quer adicionar mais informacoes sobre o alvo? S/[N]: "
         ).lower().strip()
 
-        if words1 != "y":
+        if words1 != "s":
             # usuário não quer mais adicionar
             break
 
-        print("\r\nWhat type of extra data would you like to add?")
-        print("  1) Add a person's data (name, surname, nickname, birthdate)")
-        print("  2) Add only names (comma-separated)")
-        print("  3) Add only dates (comma-separated, DDMMYYYY)")
-        print("  4) Add custom keywords (comma-separated)")
-        print("  5) Cancel / Skip")
-        choice = input("> Enter number (1-5): ").strip()
+        print("\r\nQue tipo de informacao voce gostaria de adicionar?")
+        print("  1) Informacoes de uma pessoa (nome, sobrenome, apelido, nascimento)")
+        print("  2) Apenas nomes (separado por virgula(,))")
+        print("  3) Apenas datas (separado por virgula(,), DDMMYYYY)")
+        print("  4) Outras palavras relacionadas(remo, paysandu...) (separado por virgula(,))")
+        print("  5) Cancelar / Pular")
+        choice = input("> Insira o numero da opcao (1-5): ").strip()
 
         # lista temporária desta rodada
         words_list = []
 
         if choice == "1":
-            p_name = input("> Name: ").lower().strip()
-            p_surname = input("> Surname: ").lower().strip()
-            p_nick = input("> Nickname: ").lower().strip()
-            p_birth = input("> Birthdate (DDMMYYYY): ").strip()
+            p_name = input("> Nome: ").lower().strip()
+            p_surname = input("> Sobrenome: ").lower().strip()
+            p_nick = input("> Apelido: ").lower().strip()
+            p_birth = input("> Nascimento (DDMMYYYY): ").strip()
 
             if p_name:
                 words_list.append(p_name)
@@ -408,16 +408,16 @@ def interactive():
                 words_list.append(p_birth)
 
         elif choice == "2":
-            names = input("> Enter the names, separated by comma: ").replace(" ", "")
+            names = input("> Insira os nomes, separados por virgula: ").replace(" ", "")
             words_list = [w for w in names.split(",") if w]
 
         elif choice == "3":
-            dates = input("> Enter dates (DDMMYYYY) separated by comma: ").replace(" ", "")
+            dates = input("> Insira as datas separadas por virgula DDMMAAAA: ").replace(" ", "")
             words_list = [d for d in dates.split(",") if len(d) == 8 and d.isdigit()]
 
         elif choice == "4":
             keywords = input(
-                "> Please enter the words, separated by comma. [i.e. hacker,juice,black], spaces will be removed: "
+                "> Insira as palavras separadas por virgula. [i.e. remo,paysandu,açaí], espaços serão removidos: "
             ).replace(" ", "")
             words_list = [w for w in keywords.split(",") if w]
 
@@ -450,14 +450,14 @@ def interactive():
 
     # agora seguem as perguntas padrão
     profile["spechars1"] = input(
-        "> Do you want to add special chars at the end of words? Y/[N]: "
+        "> Voce gostaria de adicionar caracteres especiais ao final das palavras? S/[N]: "
     ).lower()
 
     profile["randnum"] = input(
-        "> Do you want to add some random numbers at the end of words? Y/[N]: "
+        "> Voce gostaria de adicionar numeros aleatorios ao final das palavras? S/[N]: "
     ).lower()
 
-    profile["leetmode"] = input("> Leet mode? (i.e. leet = 1337) Y/[N]: ").lower()
+    profile["leetmode"] = input("> Bora aprimorar essa parada? (i.e. leet = 1337) S/[N]: ").lower()
 
     generate_wordlist_from_profile(profile)
 
@@ -472,7 +472,7 @@ def generate_wordlist_from_profile(profile):
 
     profile["spechars"] = []
 
-    if profile["spechars1"] == "y":
+    if profile["spechars1"] == "s":
         for spec1 in chars:
             profile["spechars"].append(spec1)
             for spec2 in chars:
@@ -485,7 +485,7 @@ def generate_wordlist_from_profile(profile):
         if extra not in profile["spechars"]:
             profile["spechars"].append(extra)
 
-    print("\r\n[+] Now making a dictionary...")
+    print("\r\n[+] Criando dicionario...")
 
     # Now me must do some string modifications...
 
@@ -708,7 +708,7 @@ def generate_wordlist_from_profile(profile):
     kombi[15] = [""]
     kombi[16] = [""]
     kombi[21] = [""]
-    if profile["randnum"] == "y":
+    if profile["randnum"] == "s":
         kombi[12] = list(concats(word, numfrom, numto))
         kombi[13] = list(concats(kombinaa, numfrom, numto))
         kombi[14] = list(concats(kombinaac, numfrom, numto))
@@ -738,7 +738,7 @@ def generate_wordlist_from_profile(profile):
         komb006 = list(komb(reverse, profile["spechars"]))
         # also append special chars to number-appended variants (word+number+spechar)
         # only meaningful if random numbers were generated
-        if profile.get("randnum") == "y":
+        if profile.get("randnum") == "s":
             # kombi[12..16] and kombi[21] were generated above when randnum == 'y'
             kombi[22] = list(komb(kombi[12], profile["spechars"]))
             kombi[23] = list(komb(kombi[13], profile["spechars"]))
@@ -747,7 +747,7 @@ def generate_wordlist_from_profile(profile):
             kombi[26] = list(komb(kombi[16], profile["spechars"]))
             kombi[27] = list(komb(kombi[21], profile["spechars"]))
 
-    print("[+] Sorting list and removing duplicates...")
+    print("[+] Organizando lista e removendo duplicatas...")
 
     komb_unique = {}
     for i in range(1, 22):
@@ -803,7 +803,7 @@ def generate_wordlist_from_profile(profile):
     )
     unique_lista = list(dict.fromkeys(uniqlist).keys())
     unique_leet = []
-    if profile["leetmode"] == "y":
+    if profile["leetmode"] == "s":
         for (
             x
         ) in (
