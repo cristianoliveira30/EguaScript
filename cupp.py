@@ -99,6 +99,26 @@ def make_leet(x):
         x = x.replace(letter, leetletter)
     return x
 
+def make_edge_caps(s: str):
+    """
+    Gera variações da string com:
+    - original
+    - primeira letra em maiúsculo
+    - última letra em maiúsculo
+    Evita duplicadas.
+    """
+    variants = {s}
+
+    if s:
+        # primeira letra maiúscula (se for letra)
+        if s[0].isalpha():
+            variants.add(s[0].upper() + s[1:])
+
+        # última letra maiúscula (se for letra)
+        if s[-1].isalpha():
+            variants.add(s[:-1] + s[-1].upper())
+
+    return list(variants)
 
 # for concatenations...
 def concats(seq, start, stop):
@@ -115,8 +135,6 @@ def komb(seq, start, special=""):
 
 
 # print list to file counting words
-
-
 def print_to_file(filename, unique_list_finished):
     f = open(filename, "w")
     unique_list_finished.sort()
@@ -350,27 +368,98 @@ def interactive():
     profile["company"] = input("> Company name: ").lower()
     print("\r\n")
 
-    profile["words"] = [""]
-    words1 = input(
-        "> Do you want to add some key words about the victim? Y/[N]: "
-    ).lower()
-    words2 = ""
-    if words1 == "y":
-        words2 = input(
-            "> Please enter the words, separated by comma. [i.e. hacker,juice,black], spaces will be removed: "
-        ).replace(" ", "")
-    profile["words"] = words2.split(",")
+    # vamos iniciar já com listas vazias para ir acumulando
+    profile["words"] = []
+    profile["spechars_extra"] = []
 
+    while True:
+        words1 = input(
+            "> Do you want to add some key words about the victim? Y/[N]: "
+        ).lower().strip()
+
+        if words1 != "y":
+            # usuário não quer mais adicionar
+            break
+
+        print("\r\nWhat type of extra data would you like to add?")
+        print("  1) Add a person's data (name, surname, nickname, birthdate)")
+        print("  2) Add only names (comma-separated)")
+        print("  3) Add only dates (comma-separated, DDMMYYYY)")
+        print("  4) Add custom keywords (comma-separated)")
+        print("  5) Cancel / Skip")
+        choice = input("> Enter number (1-5): ").strip()
+
+        # lista temporária desta rodada
+        words_list = []
+
+        if choice == "1":
+            p_name = input("> Name: ").lower().strip()
+            p_surname = input("> Surname: ").lower().strip()
+            p_nick = input("> Nickname: ").lower().strip()
+            p_birth = input("> Birthdate (DDMMYYYY): ").strip()
+
+            if p_name:
+                words_list.append(p_name)
+            if p_surname:
+                words_list.append(p_surname)
+            if p_nick:
+                words_list.append(p_nick)
+            if len(p_birth) == 8 and p_birth.isdigit():
+                words_list.append(p_birth)
+
+        elif choice == "2":
+            names = input("> Enter the names, separated by comma: ").replace(" ", "")
+            words_list = [w for w in names.split(",") if w]
+
+        elif choice == "3":
+            dates = input("> Enter dates (DDMMYYYY) separated by comma: ").replace(" ", "")
+            words_list = [d for d in dates.split(",") if len(d) == 8 and d.isdigit()]
+
+        elif choice == "4":
+            keywords = input(
+                "> Please enter the words, separated by comma. [i.e. hacker,juice,black], spaces will be removed: "
+            ).replace(" ", "")
+            words_list = [w for w in keywords.split(",") if w]
+
+        else:
+            # 5 ou qualquer outra coisa -> não adiciona nessa rodada
+            words_list = []
+
+        # separar chars especiais de 1 caractere (ex: "!", "#")
+        spechars_extra = [w for w in words_list if len(w) == 1 and not w.isalnum()]
+        normal_words = [w for w in words_list if not (len(w) == 1 and not w.isalnum())]
+
+        # gerar variações com primeira e última maiúsculas
+        augmented_words = []
+        for w in normal_words:
+            augmented_words.extend(make_edge_caps(w))
+
+        # acumular no profile sem sobrescrever e sem duplicar
+        existing = set(profile["words"])
+        for w in augmented_words:
+            if w not in existing:
+                profile["words"].append(w)
+                existing.add(w)
+
+        # chars especiais extras
+        profile["spechars_extra"].extend(spechars_extra)
+
+    # se ao final não tiver palavra nenhuma, manter [""] igual o código original fazia
+    if not profile["words"]:
+        profile["words"] = [""]
+
+    # agora seguem as perguntas padrão
     profile["spechars1"] = input(
         "> Do you want to add special chars at the end of words? Y/[N]: "
     ).lower()
 
     profile["randnum"] = input(
-        "> Do you want to add some random numbers at the end of words? Y/[N]:"
+        "> Do you want to add some random numbers at the end of words? Y/[N]: "
     ).lower()
+
     profile["leetmode"] = input("> Leet mode? (i.e. leet = 1337) Y/[N]: ").lower()
 
-    generate_wordlist_from_profile(profile)  # generate the wordlist
+    generate_wordlist_from_profile(profile)
 
 
 def generate_wordlist_from_profile(profile):
@@ -390,6 +479,11 @@ def generate_wordlist_from_profile(profile):
                 profile["spechars"].append(spec1 + spec2)
                 for spec3 in chars:
                     profile["spechars"].append(spec1 + spec2 + spec3)
+
+    # include any extra special characters the user typed as single-char words
+    for extra in profile.get("spechars_extra", []):
+        if extra not in profile["spechars"]:
+            profile["spechars"].append(extra)
 
     print("\r\n[+] Now making a dictionary...")
 
@@ -642,6 +736,16 @@ def generate_wordlist_from_profile(profile):
         komb004 = list(komb(kombinaak, profile["spechars"]))
         komb005 = list(komb(word, profile["spechars"]))
         komb006 = list(komb(reverse, profile["spechars"]))
+        # also append special chars to number-appended variants (word+number+spechar)
+        # only meaningful if random numbers were generated
+        if profile.get("randnum") == "y":
+            # kombi[12..16] and kombi[21] were generated above when randnum == 'y'
+            kombi[22] = list(komb(kombi[12], profile["spechars"]))
+            kombi[23] = list(komb(kombi[13], profile["spechars"]))
+            kombi[24] = list(komb(kombi[14], profile["spechars"]))
+            kombi[25] = list(komb(kombi[15], profile["spechars"]))
+            kombi[26] = list(komb(kombi[16], profile["spechars"]))
+            kombi[27] = list(komb(kombi[21], profile["spechars"]))
 
     print("[+] Sorting list and removing duplicates...")
 
@@ -660,6 +764,13 @@ def generate_wordlist_from_profile(profile):
     komb_unique010 = list(dict.fromkeys(komb004).keys())
     komb_unique011 = list(dict.fromkeys(komb005).keys())
     komb_unique012 = list(dict.fromkeys(komb006).keys())
+    # uniq lists for number+spechar combos (if present)
+    komb_unique013 = list(dict.fromkeys(kombi.get(22, [])).keys())
+    komb_unique014 = list(dict.fromkeys(kombi.get(23, [])).keys())
+    komb_unique015 = list(dict.fromkeys(kombi.get(24, [])).keys())
+    komb_unique016 = list(dict.fromkeys(kombi.get(25, [])).keys())
+    komb_unique017 = list(dict.fromkeys(kombi.get(26, [])).keys())
+    komb_unique018 = list(dict.fromkeys(kombi.get(27, [])).keys())
 
     uniqlist = (
         bdss
@@ -683,6 +794,12 @@ def generate_wordlist_from_profile(profile):
         + komb_unique010
         + komb_unique011
         + komb_unique012
+        + komb_unique013
+        + komb_unique014
+        + komb_unique015
+        + komb_unique016
+        + komb_unique017
+        + komb_unique018
     )
     unique_lista = list(dict.fromkeys(uniqlist).keys())
     unique_leet = []
